@@ -149,3 +149,7 @@ try {
 All drawing functions accept unknown thrown values, escape caller-controlled terminal controls and line breaks, and bound diagnostic text length. They do not redact arbitrary secrets: pass only messages safe for your logging destination. The drawings themselves are unchanged.
 
 The package has no runtime dependencies. Native Node CommonJS: `require('error-drawings').default`; native ESM: `import pkg from 'error-drawings'; pkg.default(error)`. The TypeScript default import above works with transpilation to CommonJS. CI verifies supported Node LTS lines, tests, dependency audit, packed consumer installation and types. Publishing is a separate maintainer action.
+
+### Release verification
+
+CI builds for supported Node LTS releases, verifies the MIT license and expected package entry points, rejects accidentally packaged test/source or environment files, and produces a CycloneDX production SBOM for Node 26. Before publishing, query the registry for the current version and confirm the authorized npm identity; choose an unused version, rerun all checks on the release commit, review the pack contents, and publish only through the authorized maintainer workflow. Verify the published tarball and version from a clean consumer. CI here never publishes.
