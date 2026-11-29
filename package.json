@@ -9,7 +9,7 @@
     "email": "hej@eriksturesson.se",
     "url": "https://eriksturesson.se"
   },
-  "version": "3.0.3",
+  "version": "4.0.0",
   "description": "Summarized error messages displayed with fun drawings",
   "keywords": [
     "error-logging",
