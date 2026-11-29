@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [4.0.0] - Unreleased
+
+Node 22/24/26 only; emitted ES2022; bounded and escaped diagnostics. This is a major release because runtime requirements and observable log formatting changed.
 
 - Handle unknown thrown values without a secondary logging exception.
 - Escape terminal controls and newlines and bound diagnostic output.
