@@ -1,10 +1,8 @@
-import { CustomError } from "../interfaces/ErrorTypes";
+import { errorDetails } from "../utils/errorDetails";
 import { terminalColours } from "../utils/terminalColours";
-export function drawImpaled(error: CustomError | Error): void {
+export function drawImpaled(error: unknown): void {
   //This error drawing was done before AI went popular, I have written this one with my own hands manualy, with love.
-  const errorCode =
-    "code" in error || "status" in error ? (error as CustomError).code || (error as CustomError).status : "xxx";
-  const errorString = error.message || String(error);
+  const { code: errorCode, message: errorString } = errorDetails(error, "xxx");
 
   let terminalColour = terminalColours();
   console.log(`---------------------------------------`);

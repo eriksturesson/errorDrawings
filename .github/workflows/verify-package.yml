@@ -1,0 +1,37 @@
+name: Verify package
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - name: Pack and install in isolated consumer
+        run: |
+          archive="$(npm pack --ignore-scripts --silent)"
+          consumer="$(mktemp -d)"
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$PWD/$archive"
+          cd "$consumer"
+          node -e "const assert = require('node:assert/strict'); const pkg = require('error-drawings'); assert.equal(typeof pkg.default, 'function'); assert.equal(typeof pkg.drawWarning, 'function')"
+          node --input-type=module -e "import assert from 'node:assert/strict'; import pkg from 'error-drawings'; assert.equal(typeof pkg.default, 'function')"
+          printf 'import drawLog from "error-drawings"; drawLog(new Error("test"));\n' > consumer.ts
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --noEmit --module Node16 --moduleResolution Node16 --target ES2022 consumer.ts

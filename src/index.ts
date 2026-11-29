@@ -1,22 +1,22 @@
 import { drawGentleError } from "./drawings/gentleDrawing";
 import { drawHappy } from "./drawings/happyDrawing";
 import { drawImpaled } from "./drawings/impaledDrawing";
-import { CustomError } from "./interfaces/ErrorTypes";
+import { errorDetails } from "./utils/errorDetails";
 export type { CustomError } from "./interfaces/ErrorTypes";
-export function drawError(error: CustomError | Error): void {
+export function drawError(error: unknown): void {
   drawImpaled(error);
 }
 
-export function drawWarning(error: CustomError | Error): void {
+export function drawWarning(error: unknown): void {
   drawGentleError(error);
 }
 
-export function drawInfo(error: CustomError | Error): void {
+export function drawInfo(error: unknown): void {
   drawHappy(error);
 }
 
-export default function drawLog(error: CustomError | Error): void {
-  const severity = (error as CustomError).severity || "error";
+export default function drawLog(error: unknown): void {
+  const severity = errorDetails(error, "xxx").severity || "error";
 
   switch (severity) {
     case "info":

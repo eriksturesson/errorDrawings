@@ -31,8 +31,7 @@
     "url": "https://github.com/eriksturesson/errorDrawings/issues"
   },
   "engines": {
-    "npm": "^10.0.0",
-    "node": "^22.0.0"
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -41,12 +40,15 @@
   ],
   "scripts": {
     "build": "tsc",
-    "test": "ts-node src/test/test.ts"
-  },
-  "dependencies": {
-    "typescript": "^4.7.4"
+    "test": "npm run build && node --test test/*.test.cjs"
   },
   "exports": {
-    ".": "./dist/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }
