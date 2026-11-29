@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Handle unknown thrown values without a secondary logging exception.
+- Escape terminal controls and newlines and bound diagnostic output.
+- Preserve the original drawings and existing CommonJS entry point.
+- Remove TypeScript from runtime dependencies; test Node 22, 24 and 26 with a locked build.
+- Include the declared MIT license, package content checks and a production CycloneDX SBOM.
+
 ## [3.0.3] - 2025-06-17
 
 ### Changed
