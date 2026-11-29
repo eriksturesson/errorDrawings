@@ -15,7 +15,7 @@ jobs:
       matrix:
         node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
@@ -28,6 +28,11 @@ jobs:
       - name: Pack and install in isolated consumer
         run: |
           archive="$(npm pack --ignore-scripts --silent)"
+          tar -tzf "$archive" > "$RUNNER_TEMP/package-files.txt"
+          grep -Fx package/LICENSE "$RUNNER_TEMP/package-files.txt"
+          grep -Fx package/dist/index.js "$RUNNER_TEMP/package-files.txt"
+          grep -Fx package/dist/index.d.ts "$RUNNER_TEMP/package-files.txt"
+          if grep -E '(^|/)(\.env([^/]*|/)|node_modules/|src/|dist/test/)' "$RUNNER_TEMP/package-files.txt"; then exit 1; fi
           consumer="$(mktemp -d)"
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$PWD/$archive"
           cd "$consumer"
@@ -35,3 +40,16 @@ jobs:
           node --input-type=module -e "import assert from 'node:assert/strict'; import pkg from 'error-drawings'; assert.equal(typeof pkg.default, 'function')"
           printf 'import drawLog from "error-drawings"; drawLog(new Error("test"));\n' > consumer.ts
           "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --noEmit --module Node16 --moduleResolution Node16 --target ES2022 consumer.ts
+      - name: Generate production SBOM
+        if: matrix.node == 26
+        run: |
+          npm sbom --package-lock-only --omit=dev --sbom-format=cyclonedx > "$RUNNER_TEMP/sbom.cdx.json"
+          node -e 'const assert = require("node:assert/strict"); const sbom = require(process.env.RUNNER_TEMP + "/sbom.cdx.json"); assert.equal(sbom.bomFormat, "CycloneDX"); assert.match(sbom.metadata.component.purl, /^pkg:npm\/error-drawings@/); assert.equal(sbom.components.length, 0)'
+      - uses: actions/upload-artifact@v7
+        if: matrix.node == 26
+        with:
+          name: package-evidence
+          path: |
+            ${{ runner.temp }}/sbom.cdx.json
+            ${{ runner.temp }}/package-files.txt
+          retention-days: 7
