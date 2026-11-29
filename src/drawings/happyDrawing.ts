@@ -1,10 +1,8 @@
-import { CustomError } from "../interfaces/ErrorTypes";
+import { errorDetails } from "../utils/errorDetails";
 import { terminalColours } from "../utils/terminalColours";
 
-export function drawHappy(error: CustomError | Error): void {
-  const infoCode =
-    "code" in error || "status" in error ? (error as CustomError).code || (error as CustomError).status : "info";
-  const infoString = error.message || String(error);
+export function drawHappy(error: unknown): void {
+  const { code: infoCode, message: infoString } = errorDetails(error, "info");
   const terminalColour = terminalColours();
 
   console.log(`---------------------------------------`);
