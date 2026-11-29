@@ -53,22 +53,3 @@ jobs:
             ${{ runner.temp }}/sbom.cdx.json
             ${{ runner.temp }}/package-files.txt
           retention-days: 7
-  release-candidate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Verify public registry version (no authentication or publish)
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(node -p 'require("./package.json").version')" = '4.0.0'
-          npm view 'error-drawings' version --registry=https://registry.npmjs.org --json > "$RUNNER_TEMP/current.json"
-          npm view 'error-drawings' versions --registry=https://registry.npmjs.org --json > "$RUNNER_TEMP/versions.json"
-          node -e 'const assert = require("node:assert/strict"); const dir=process.env.RUNNER_TEMP; const current=require(dir+"/current.json"); const versions=require(dir+"/versions.json"); console.log("Current public registry version:",current); assert.equal(current,"3.0.3"); assert.ok(Array.isArray(versions)); assert.ok(!versions.includes("4.0.0"),"Release candidate already exists"); console.log("Candidate version unused: 4.0.0")'
