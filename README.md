@@ -11,13 +11,13 @@
 npm install error-drawings
 ```
 
-Get <i><u>a picture</u></i> of what the script does:
+Run regression tests from a checkout with Node 22, 24 or 26 and `npm ci`:
 
 ```
 npm run test
 ```
 
-## ECMAScript Modules
+## TypeScript and transpiled ECMAScript modules
 
 Use the error object `e` as parameter in `drawLog(e)`
 
@@ -143,3 +143,9 @@ try {
   res.status(status).json(body);
 }
 ```
+
+## Safe logging
+
+All drawing functions accept unknown thrown values, escape caller-controlled terminal controls and line breaks, and bound diagnostic text length. They do not redact arbitrary secrets: pass only messages safe for your logging destination. The drawings themselves are unchanged.
+
+The package has no runtime dependencies. Native Node CommonJS: `require('error-drawings').default`; native ESM: `import pkg from 'error-drawings'; pkg.default(error)`. The TypeScript default import above works with transpilation to CommonJS. CI verifies supported Node LTS lines, tests, dependency audit, packed consumer installation and types. Publishing is a separate maintainer action.
