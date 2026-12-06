@@ -77,7 +77,7 @@ jobs:
           cd "$tmp"
           node -e 'const a=require("node:assert/strict"); const p=require("error-drawings"); a.equal(typeof p.default,"function"); a.equal(typeof p.drawWarning,"function")'
           node --input-type=module -e 'import assert from "node:assert/strict"; import pkg from "error-drawings"; assert.equal(typeof pkg.default,"function")'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: verified-release
           path: release-out/
