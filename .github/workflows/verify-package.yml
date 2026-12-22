@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       # v1.0.0: reuse setup and locked install only; preserve package-specific checks below.
-      - uses: eriksturesson/shared-workflows/actions/node-ci@a333a50aaa0f1eda106f35206de9a4d52fba4d30
+      - uses: eriksturesson/shared-workflows/actions/node-ci@0aae66ad6cf074412eee82e5474133bdcae593f7 # v1.1.0
         env:
           NPM_CONFIG_IGNORE_SCRIPTS: 'true'
         with:
